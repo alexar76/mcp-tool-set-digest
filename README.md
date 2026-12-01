@@ -49,6 +49,27 @@ For an approval that depends on annotations, compare an annotation-inclusive dig
 contract and complete extras separately. [Profiles and approval](SPEC.md#111-profiles-and-approval)
 defines which coverage a decision requires and how to describe it in signed records.
 
+## Other implementations
+
+Besides the three references in [`implementations/`](implementations/), these tools hash MCP tool lists. Each line
+says where its rule meets this one and where the evidence is.
+
+* [CrawlCheck](https://crawlcheck.io/spec/mcp-lockfile) (Emmanuel Orta, co-editor): a lock file and a change feed for
+  MCP servers. Since 13 November 2026 every lockfile carries `tool_set_digest`, both digests as defined here; its
+  readers' results on the input cases of [#1](https://github.com/alexar76/mcp-tool-set-digest/issues/1) are in that
+  issue, and HISTOR compares its feed daily: [peers/crawlcheck](https://histor.modelmarket.dev/datasets/peers/crawlcheck/).
+* [MCP Transparency Log](https://github.com/yassinht/mcp-transparency-log) (yassinht): a nightly census of the
+  official registry with a tool-set digest per server. Its `JCSToolsDigest` (`pkg/canon`) gave HISTOR's digest on
+  the same lists ([histor#13](https://github.com/alexar76/histor/issues/13)), and HISTOR compares its list daily:
+  [peers/mcp-transparency-log](https://histor.modelmarket.dev/datasets/peers/mcp-transparency-log/).
+* [RugSnare](https://github.com/Paraphern/rugsnare) (Paraphern): pins MCP tool surfaces with its own `surfaceHash`
+  ([PIN-SPEC](https://github.com/Paraphern/rugsnare/blob/main/docs/PIN-SPEC.md)). For the two tools of rugsnare 1.6.1
+  its canonical text is byte for byte this specification's (607 bytes). The rules differ on an empty `outputSchema`
+  and on the order of names that first differ at a character in U+E000–U+FFFF against one above U+FFFF
+  ([rugsnare#25](https://github.com/Paraphern/rugsnare/issues/25)).
+
+Another implementation can be added through an issue that links it and says how it did on `vectors/vectors.json`.
+
 ## Checking an implementation
 
 Read `vectors/vectors.json`. For each vector, parse `tools` (it is JSON text, kept as text so that
