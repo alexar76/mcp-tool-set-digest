@@ -611,6 +611,106 @@ func Extras(tools []any) (digest Digest, ok bool, err error) {
 	return Digest{"sha256-" + base64.StdEncoding.EncodeToString(sum[:]), text}, true, nil
 }
 
+// PerToolValue is one per-tool digest of section 9: Hex (lowercase) or Error (a section 10 code).
+type PerToolValue struct{ Hex, Error string }
+
+// PerToolRow is one tool's per-tool digests. Extras is nil when the tool carries no member outside
+// the contract.
+type PerToolRow struct {
+	Name     string
+	Contract PerToolValue
+	Extras   *PerToolValue
+}
+
+func projectionHex(name string, projection map[string]any) PerToolValue {
+	if err := checkDepth(name, projection); err != nil {
+		return PerToolValue{Error: err.(*DigestError).Code}
+	}
+	text, err := Canonical(projection)
+	if err != nil {
+		if de, ok := err.(*DigestError); ok {
+			return PerToolValue{Error: de.Code}
+		}
+		return PerToolValue{Error: err.Error()}
+	}
+	sum := sha256.Sum256([]byte(text))
+	return PerToolValue{Hex: hex.EncodeToString(sum[:])}
+}
+
+// rank orders per-tool values: none, then an error (by code), then a digest (by hex).
+func rank(v *PerToolValue) (int, string) {
+	switch {
+	case v == nil:
+		return 0, ""
+	case v.Error != "":
+		return 1, v.Error
+	default:
+		return 2, v.Hex
+	}
+}
+
+// PerTool is section 9: for every tool, the SHA-256 of the RFC 8785 text of its contract entry alone
+// and of its extras alone. Two tools sharing a name each keep their own row. An entry that is not a
+// tool (TSD-TOOL) or a name with a lone surrogate (TSD-TEXT) stops the whole list. Rows are ordered
+// by name in UTF-16 code units, then by contract, then by extras.
+func PerTool(tools []any) ([]PerToolRow, error) {
+	rows := make([]PerToolRow, 0, len(tools))
+	for _, item := range tools {
+		tool, err := toolObject(item)
+		if err != nil {
+			return nil, err
+		}
+		name := tool["name"].(string)
+		if _, err := Canonical(name); err != nil { // a name that is not text cannot identify a row
+			return nil, err
+		}
+		entry, err := contractEntry(tool)
+		if err != nil {
+			return nil, err
+		}
+		row := PerToolRow{Name: name, Contract: projectionHex(name, entry)}
+		extra := map[string]any{}
+		for key, value := range tool {
+			if !contractMembers[key] {
+				extra[key] = value
+			}
+		}
+		if len(extra) > 0 {
+			value := projectionHex(name, extra)
+			row.Extras = &value
+		}
+		rows = append(rows, row)
+	}
+	sort.SliceStable(rows, func(i, j int) bool {
+		a, b := rows[i], rows[j]
+		if a.Name != b.Name {
+			return utf16Less(a.Name, b.Name)
+		}
+		ca, cas := rank(&a.Contract)
+		cb, cbs := rank(&b.Contract)
+		if ca != cb || cas != cbs {
+			return ca < cb || (ca == cb && cas < cbs)
+		}
+		ea, eas := rank(a.Extras)
+		eb, ebs := rank(b.Extras)
+		return ea < eb || (ea == eb && eas < ebs)
+	})
+	return rows, nil
+}
+
+// PerToolText is PerTool of JSON text.
+func PerToolText(text []byte) ([]PerToolRow, error) {
+	value, err := Parse(text)
+	if err != nil {
+		return nil, err
+	}
+	tools, err := ToolsOf(value)
+	if err != nil {
+		return nil, err
+	}
+	return PerTool(tools)
+}
+
 // HexForm is the same hash as sha256:<lowercase hex>.
 func HexForm(digest string) string {
 	raw, _ := base64.StdEncoding.DecodeString(strings.SplitN(digest, "-", 2)[1])
@@ -670,10 +770,59 @@ func (e expected) digest() string {
 }
 
 type vector struct {
-	ID       string   `json:"id"`
-	Tools    string   `json:"tools"`
-	Contract expected `json:"contract"`
-	Extras   expected `json:"extras"`
+	ID       string          `json:"id"`
+	Tools    string          `json:"tools"`
+	Contract expected        `json:"contract"`
+	Extras   expected        `json:"extras"`
+	PerTool  json.RawMessage `json:"perTool"`
+}
+
+type wantValue struct {
+	Hex   string `json:"hex"`
+	Error string `json:"error"`
+}
+
+type wantRow struct {
+	Name     string     `json:"name"`
+	Contract wantValue  `json:"contract"`
+	Extras   *wantValue `json:"extras"`
+}
+
+// checkPerTool compares PerTool with a vector's perTool: a list of rows, or {"error": code}.
+func checkPerTool(v vector) string {
+	if len(v.PerTool) == 0 {
+		return ""
+	}
+	got, err := PerToolText([]byte(v.Tools))
+	if bytes.HasPrefix(bytes.TrimSpace(v.PerTool), []byte("{")) {
+		var want wantValue
+		if e := json.Unmarshal(v.PerTool, &want); e != nil {
+			return e.Error()
+		}
+		if de, ok := err.(*DigestError); !ok || de.Code != want.Error {
+			return fmt.Sprintf("got %v %v, want error %s", got, err, want.Error)
+		}
+		return ""
+	}
+	var want []wantRow
+	if e := json.Unmarshal(v.PerTool, &want); e != nil {
+		return e.Error()
+	}
+	if err != nil {
+		return "got error " + err.Error()
+	}
+	if len(got) != len(want) {
+		return fmt.Sprintf("got %d rows, want %d", len(got), len(want))
+	}
+	for i := range want {
+		g, w := got[i], want[i]
+		if g.Name != w.Name || g.Contract.Hex != w.Contract.Hex || g.Contract.Error != w.Contract.Error ||
+			(g.Extras == nil) != (w.Extras == nil) ||
+			(g.Extras != nil && (g.Extras.Hex != w.Extras.Hex || g.Extras.Error != w.Extras.Error)) {
+			return fmt.Sprintf("row %d: got %+v, want %+v", i, g, w)
+		}
+	}
+	return ""
 }
 
 type relation struct {
@@ -719,6 +868,12 @@ func checkVectors(path string) int {
 			}
 		}
 	}
+	for _, v := range document.Vectors {
+		if problem := checkPerTool(v); problem != "" {
+			failed++
+			fmt.Printf("FAIL %s perTool: %s\n", v.ID, problem)
+		}
+	}
 	for _, rows := range []struct {
 		name string
 		rows []relation
@@ -739,9 +894,47 @@ func checkVectors(path string) int {
 	return 0
 }
 
+// perToolJSON writes rows the way the vectors do: {name, contract: {hex}|{error}, extras: null|{…}}.
+func perToolJSON(rows []PerToolRow) []any {
+	value := func(v PerToolValue) map[string]string {
+		if v.Error != "" {
+			return map[string]string{"error": v.Error}
+		}
+		return map[string]string{"hex": v.Hex}
+	}
+	out := make([]any, len(rows))
+	for i, r := range rows {
+		var extras any
+		if r.Extras != nil {
+			extras = value(*r.Extras)
+		}
+		out[i] = map[string]any{"name": r.Name, "contract": value(r.Contract), "extras": extras}
+	}
+	return out
+}
+
 func main() {
 	if len(os.Args) == 3 && os.Args[1] == "--vectors" {
 		os.Exit(checkVectors(os.Args[2]))
+	}
+	if len(os.Args) == 2 && os.Args[1] == "--per-tool" {
+		// Section 9: one row per tool, {name, contract, extras}, or {"error": code}.
+		input, err := io.ReadAll(os.Stdin)
+		if err == nil {
+			var rows []PerToolRow
+			if rows, err = PerToolText(input); err == nil {
+				text, _ := json.Marshal(perToolJSON(rows))
+				fmt.Println(string(text))
+				os.Exit(0)
+			}
+		}
+		code := err.Error()
+		if de, ok := err.(*DigestError); ok {
+			code = de.Code
+		}
+		text, _ := json.Marshal(map[string]string{"error": code})
+		fmt.Println(string(text))
+		os.Exit(2)
 	}
 	if len(os.Args) == 2 && os.Args[1] == "--canonical" {
 		// RFC 8785 alone, for any JSON value (vectors/jcs-subset.json): the canonical text and its SHA-256.

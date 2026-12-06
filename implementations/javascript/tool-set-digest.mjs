@@ -224,6 +224,50 @@ export function extras(tools) {
   return { digest: 'sha256-' + createHash('sha256').update(text, 'utf8').digest('base64'), canonical: text };
 }
 
+/** `{hex}` for one tool's contract entry or extras alone (section 9), or `{error}`.
+ * @param {string} name @param {Record<string, unknown>} projection */
+function projectionHex(name, projection) {
+  try {
+    checkDepth([[name, projection]]);
+    return { hex: createHash('sha256').update(canonical(projection), 'utf8').digest('hex') };
+  } catch (error) {
+    if (!(error instanceof DigestError)) throw error;
+    return { error: error.code };
+  }
+}
+
+/** Order of a per-tool value: none, then an error (by code), then a digest (by hex).
+ * @param {{hex: string} | {error: string} | null} v @returns {[number, string]} */
+const rank = (v) => (v === null ? [0, ''] : 'error' in v ? [1, v.error] : [2, v.hex]);
+const cmp = (/** @type {string} */ a, /** @type {string} */ b) => (a < b ? -1 : a > b ? 1 : 0);
+
+/** Section 9: for every tool, the SHA-256 (lowercase hex) of the RFC 8785 text of its contract entry
+ * alone and of its extras alone; `extras` is null for a tool with no member outside the contract.
+ * Two tools sharing a name each keep their own row. An entry that is not a tool (TSD-TOOL) or a name
+ * with a lone surrogate (TSD-TEXT) stops the whole list. Rows are ordered by name in UTF-16 code
+ * units, then by contract, then by extras.
+ * @param {unknown[]} tools */
+export function perTool(tools) {
+  const rows = tools.map((item) => {
+    const tool = toolObject(item);
+    const name = /** @type {string} */ (tool.name);
+    string(name);  // a name that is not text cannot identify a row
+    const extra = Object.fromEntries(Object.entries(tool).filter(([key]) => !CONTRACT_MEMBERS.has(key)));
+    return { name, contract: projectionHex(name, contractEntry(tool)),
+             extras: Object.keys(extra).length ? projectionHex(name, extra) : null };
+  });
+  return rows.sort((a, b) => {
+    const [ca, cb, ea, eb] = [rank(a.contract), rank(b.contract), rank(a.extras), rank(b.extras)];
+    return cmp(a.name, b.name) || ca[0] - cb[0] || cmp(ca[1], cb[1]) || ea[0] - eb[0] || cmp(ea[1], eb[1]);
+  });
+}
+
+/** `perTool` of JSON text, or `{error}` when it holds no list of tools. @param {string} text */
+export function perToolText(text) {
+  try { return perTool(toolsOf(parse(text))); }
+  catch (error) { if (!(error instanceof DigestError)) throw error; return { error: error.code }; }
+}
+
 /** Both digests, each `{digest, canonical}` or `{error}`, computed apart.
  * @param {string} text */
 export function both(text) {
@@ -271,6 +315,13 @@ function checkVectors(path) {
       else if (want.digest && hexForm(want.digest) !== hex) { failed++; console.log(`FAIL ${vector.id} ${kind}: hex form`); }
     }
   }
+  for (const vector of document.vectors) {
+    if (!('perTool' in vector)) continue;
+    const got = perToolText(vector.tools);
+    if (JSON.stringify(got) !== JSON.stringify(vector.perTool)) {
+      failed++; console.log(`FAIL ${vector.id} perTool: ${JSON.stringify(got)} != ${JSON.stringify(vector.perTool)}`);
+    }
+  }
   for (const [relation, same] of /** @type {const} */ ([['equal', true], ['differ', false]])) {
     for (const row of document[relation] ?? []) {
       const [first, second] = row.ids.map((/** @type {string} */ id) => byId[id][row.digest].digest);
@@ -284,6 +335,12 @@ function checkVectors(path) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
   if (args.length === 2 && args[0] === '--vectors') process.exit(checkVectors(args[1]));
+  if (args.length === 1 && args[0] === '--per-tool') {
+    // Section 9: one row per tool, {name, contract, extras}, or {"error": code}.
+    const rows = perToolText(readFileSync(0, 'utf8'));
+    console.log(JSON.stringify(rows));
+    process.exit(Array.isArray(rows) ? 0 : 2);
+  }
   if (args.length === 1 && args[0] === '--canonical') {
     // RFC 8785 alone, for any JSON value (vectors/jcs-subset.json): the canonical text and its SHA-256.
     try {

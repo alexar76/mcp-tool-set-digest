@@ -148,6 +148,8 @@ CASES: list[tuple] = [
      r'[{"name":"delete_file","title":"Delete file","description":"Delete a file or a folder.","inputSchema":{"type":"object","properties":{"path":{"type":"string"}}},'
      r'"annotations":{"readOnlyHint":false,"destructiveHint":true},"icons":[{"src":"https://example.com/i.png"}],'
      r'"_meta":{"com.example/price":"0.01"},"x-vendor":{"tier":2}}]'),
+    ("spec-section-8-example", "The one-tool list of SPEC.md sections 8 and 9: its set digests and its per-tool digests are the numbers written there.",
+     r'[{"name":"read_file","title":"Read file","description":"Read a file from disk.","inputSchema":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]},"annotations":{"readOnlyHint":true}}]'),
     ("extras-one-of-two", "Only the tools that carry extras are in the extras object.",
      r'[{"name":"read_file","title":"Read file","description":"Read a file from disk.","inputSchema":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]},"annotations":{"readOnlyHint":true}},'
      r'{"name":"list_files","description":"List the files in a folder.","inputSchema":{"type":"object"}}]'),
@@ -259,6 +261,44 @@ NO_EXTRAS = ["empty", "one-minimal", "typical", "description-null", "description
              "output-schema-null", "extras-none", "duplicate-names", "extras-wrongly-typed-contract-members"]
 
 
+def _rows(by_id: dict, identifier: str) -> list:
+    rows = by_id[identifier]["perTool"]
+    assert isinstance(rows, list), (identifier, rows)
+    return rows
+
+
+def check_per_tool(by_id: dict) -> None:
+    """What section 9 says, checked on the vectors themselves before the file is written."""
+    example = _rows(by_id, "spec-section-8-example")
+    assert example == [{"name": "read_file",
+                        "contract": {"hex": "73a730ee6b28fe0524038cd5082e673a108617d258153d44daafb2aa8eeef1f6"},
+                        "extras": {"hex": "b08036e71687b7855244656f049eec719c13c214eb9575731f118331e565cb3c"}}], example
+    assert by_id["spec-section-8-example"]["extras"]["digest"] == "sha256-Kmdz0r/Y+YnXALUVpJTXG8TUbKQhoFKQ7CeEpIw+1Oc="
+    assert by_id["spec-section-8-example"]["contract"]["digest"] == "sha256-pUO5TdOtj4yR/mh2VDcu4y6axwVix4xgwST6cFkdd3g="
+    # A hint that flips moves the tool's extras digest and leaves its contract digest alone; a changed
+    # contract does the reverse. That is what lets a record name which part of which tool changed.
+    t, f = _rows(by_id, "annotation-read-only-true")[0], _rows(by_id, "annotation-read-only-false")[0]
+    assert t["contract"] == f["contract"] and t["extras"] != f["extras"]
+    a, b = _rows(by_id, "extras-present")[0], _rows(by_id, "extras-contract-changed")[0]
+    assert a["contract"] != b["contract"] and a["extras"] == b["extras"]
+    # Listing order and member order do not change the rows.
+    assert _rows(by_id, "extras-one-of-two") == _rows(by_id, "extras-one-of-two-reordered")
+    assert _rows(by_id, "typical") == _rows(by_id, "typical-reordered") == _rows(by_id, "typical-whitespace")
+    # Two tools that share a name and both carry extras have no set extras digest (TSD-NAME), but each
+    # still has its own per-tool digests.
+    dup = _rows(by_id, "duplicate-names-both-with-extras")
+    assert by_id["duplicate-names-both-with-extras"]["extras"] == {"error": "TSD-NAME"}
+    assert len(dup) == 2 and all("hex" in r["extras"] for r in dup) and dup[0]["extras"] != dup[1]["extras"]
+    # A value only the extras cover stops that tool's extras digest, not its contract digest.
+    over = _rows(by_id, "number-overflow-in-extras")[0]
+    assert "hex" in over["contract"] and over["extras"] == {"error": "TSD-NUMBER"}
+    # What stops the whole list.
+    assert by_id["one-bad-among-good"]["perTool"] == {"error": "TSD-TOOL"}
+    assert by_id["lone-surrogate-in-name"]["perTool"] == {"error": "TSD-TEXT"}
+    # A tool with no member outside the contract has no per-tool extras digest.
+    assert all(r["extras"] is None for r in _rows(by_id, "typical"))
+
+
 def build() -> dict:
     vectors = []
     for case in CASES:
@@ -279,8 +319,10 @@ def build() -> dict:
             if got[kind].get("digest"):
                 vector[kind] = {"digest": got[kind]["digest"], "hex": tsd.hex_form(got[kind]["digest"]),
                                 "canonical": got[kind]["canonical"]}
+        vector["perTool"] = tsd.per_tool_text(text)
         vectors.append(vector)
     by_id = {v["id"]: v for v in vectors}
+    check_per_tool(by_id)
     assert len(by_id) == len(vectors), "an id repeats"
     for rows, same in ((EQUAL, True), (DIFFER, False)):
         for first, second, kind in rows:
@@ -298,7 +340,12 @@ def build() -> dict:
                "extras digest (section 8). Each of contract and extras is {digest, hex, canonical}, where digest is "
                "the SRI form, hex the same hash as sha256:<hex> and canonical the text that is hashed; or {error} "
                "with the code of section 10 (where several codes apply, the one section 10 says to report); extras is {digest: null} when no tool carries a member outside the "
-               "contract. equal and differ name pairs of vectors whose digests of the named kind must match or must "
+               "contract. perTool is the list of section 9: one row per tool, {name, contract, extras}, where contract is "
+               "{hex} (SHA-256 of the RFC 8785 text of the tool's contract entry alone, lowercase hex) or {error}, and "
+               "extras the same for the tool's extras alone, or null when it carries none; rows are ordered by name in "
+               "UTF-16 code units, then by contract, then by extras (null first, then {error} by code, then {hex} by hex); perTool is "
+               "{error} when the list holds an entry that is not a tool (TSD-TOOL) or a name that is not text "
+               "(TSD-TEXT). equal and differ name pairs of vectors whose digests of the named kind must match or must "
                "not.",
         "vectors": vectors,
         "equal": [{"ids": [a, b], "digest": kind} for a, b, kind in EQUAL],

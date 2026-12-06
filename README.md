@@ -7,7 +7,7 @@ One way to hash what an MCP server says about its tools, so that two parties who
 the tool text can tell whether they were served the same thing.
 
 * [`SPEC.md`](SPEC.md): the specification, `mcp-tool-set-digest/1` (draft of 2026-11-13, about four pages).
-* [`vectors/vectors.json`](vectors/vectors.json): 92 test vectors, with the canonical text each digest is the hash of.
+* [`vectors/vectors.json`](vectors/vectors.json): 93 test vectors, with the canonical text each digest is the hash of and each case's per-tool digests (section 9).
 * [`vectors/jcs-subset.json`](vectors/jcs-subset.json): 22 of those inputs as plain RFC 8785 (JCS) cases, for any JSON value, with each implementation's answer. See [RFC 8785 alone](#rfc-8785-alone).
 * [`vectors/vkey-cases.json`](vectors/vkey-cases.json): 16 signed-note verifier keys with what three readers make of each. Not part of the specification. See [Verifier keys](#verifier-keys).
 * [`implementations/`](implementations/): reference implementations in Python, JavaScript and Go, each one file with no dependencies.
@@ -31,6 +31,15 @@ $ python3 implementations/python/tool_set_digest.py < read_file.json
 {"contract": "sha256-pUO5TdOtj4yR/mh2VDcu4y6axwVix4xgwST6cFkdd3g=", "extras": "sha256-Kmdz0r/Y+YnXALUVpJTXG8TUbKQhoFKQ7CeEpIw+1Oc="}
 $ node implementations/javascript/tool-set-digest.mjs < read_file.json
 $ (cd implementations/go && go run .) < read_file.json
+```
+
+One tool at a time (section 9): the SHA-256 of its contract entry alone and of its extras alone, in
+lowercase hex. They name which tool changed, and which part of it: a hint that flips moves only the
+extras digest of that tool.
+
+```
+$ python3 implementations/python/tool_set_digest.py --per-tool < read_file.json
+[{"name": "read_file", "contract": {"hex": "73a730ee6b28fe0524038cd5082e673a108617d258153d44daafb2aa8eeef1f6"}, "extras": {"hex": "b08036e71687b7855244656f049eec719c13c214eb9575731f118331e565cb3c"}}]
 ```
 
 All three print the same two digests. If a response contains `nextCursor`, the commands return
@@ -76,6 +85,10 @@ Read `vectors/vectors.json`. For each vector, parse `tools` (it is JSON text, ke
 number forms and escapes reach you as written), compute the two digests and compare them and the
 canonical texts with `contract` and `extras`; where one is `{"error": …}`, your implementation must
 give no digest of that kind, and where `extras` is `{"digest": null}` no tool has extras. `equal` and `differ` list pairs of vectors whose digests must match or must not.
+If you compute per-tool digests too, compare your list with `perTool`: one row per tool,
+`{name, contract, extras}`, each part `{"hex": …}` or `{"error": …}` and `extras` `null` for a tool with
+none, in the order section 9 gives (or compare the rows as a set); `perTool` is `{"error": …}` when the
+list holds an entry that is not a tool or a name that is not text.
 
 The vectors cover what goes wrong in practice:
 

@@ -1,6 +1,6 @@
 # MCP tool-set digest, version 1
 
-Identifier: `mcp-tool-set-digest/1` · Editors' draft, 2026-11-24 · Text: CC BY 4.0 · Code and vectors: Apache-2.0 OR MIT
+Identifier: `mcp-tool-set-digest/1` · Editors' draft, 2026-12-06 · Text: CC BY 4.0 · Code and vectors: Apache-2.0 OR MIT
 
 Editors: Aleksandr Artamokhov (HISTOR), Emmanuel Orta (CrawlCheck)
 
@@ -216,6 +216,28 @@ They say which tool changed when a set's digest moved. They are derived from the
 add no rule. For the tool of section 8 they are `73a730ee6b28fe0524038cd5082e673a108617d258153d44daafb2aa8eeef1f6`
 and `b08036e71687b7855244656f049eec719c13c214eb9575731f118331e565cb3c`.
 
+What follows from that, and is how the vectors write it:
+
+* A tool that carries no member outside the contract has no per-tool extras digest (`null`), as a
+  set with no extras has no extras digest (section 8.4).
+* Each part is computed or refused on its own (section 10): a number with no double in a tool's
+  extras refuses that tool's extras digest (`TSD-NUMBER`) and leaves its contract digest, and the
+  other tools' digests, standing. Section 12's depth is read at the tool's own level, as for the set.
+* Two tools that share a name each have their own per-tool digests: one tool's text needs no other
+  tool's name to be unique, so `TSD-NAME` (section 8.5) does not arise.
+* An entry that is not a tool refuses the set digests (`TSD-TOOL`), and with them the list of
+  per-tool digests; so does a name with a lone surrogate (`TSD-TEXT`), since a tool's row is told
+  apart by its name.
+* A list of per-tool digests is written in the order of section 5: by name in UTF-16 code units,
+  then by the contract part, then by the extras part, where none comes first, then a refusal (by
+  code), then a digest (by hex). The order is the vectors'; a reader may also compare the rows as a
+  set.
+
+A per-tool digest pair is what a record of a single call can carry to say which definition, hint
+included, the caller relied on, and what a reader can then compare with a published label of the
+set (section 11.1). The vectors give each case's list as `perTool` (`vectors/vectors.json`), and all
+three reference implementations print it with `--per-tool`.
+
 ## 10. When there is no digest
 
 | Code | When | Which digest |
@@ -414,6 +436,17 @@ values for the same list:
    expects, and how a client should treat a difference.
 
 ## Change log
+
+* 2026-12-06: section 9 spells out what the definition implies for one tool: no extras is `null`,
+  each part is refused on its own, a shared name does not stop per-tool digests, and the order a
+  list of them is written in. The vectors (93) carry each case's per-tool list as `perTool`; one new
+  vector, `spec-section-8-example`, is the tool of sections 8 and 9, so the numbers printed there
+  are now checked. The three reference implementations compute and check the lists and print them
+  with `--per-tool`; `scripts/check.sh` compares the three, and `scripts/cross_check_warden.mjs`
+  checks WARDEN's `perToolDigests` against every list. Asked for by the AMEP work on the AAIF
+  Security & Privacy list, which binds a host's interpretation of a call to a tool's two per-tool
+  digests. No set digest changed. Proposed by Aleksandr Artamokhov; not yet reviewed by the other
+  editor.
 
 * 2026-11-24: section 10 says outright that each digest is computed or refused on its own, so a code
   for one digest does not take the other away. The table and the rule for extras already implied

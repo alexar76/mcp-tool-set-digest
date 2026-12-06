@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 
 const dist = process.argv[2];
 const { mtlToolSetDigest, MtlError } = await import(pathToFileURL(join(dist, 'mtl.js')).href);
-const { extrasDigest, ToolSetDigestError } = await import(pathToFileURL(join(dist, 'tool-set-digest.js')).href);
+const { extrasDigest, perToolDigests, ToolSetDigestError } = await import(pathToFileURL(join(dist, 'tool-set-digest.js')).href);
 const SAME_REASON = {
   'TSD-TOOL': ['MTL-SUBJ-001'], 'TSD-TEXT': ['MTL-SUBJ-001'], 'TSD-NUMBER': ['MTL-NUM-001'], 'TSD-DEPTH': ['MTL-SUBJ-005'],
 };
@@ -39,5 +39,26 @@ for (const vector of document.vectors) {
     }
   }
 }
-console.log(`warden: ${document.vectors.length} vectors, contract and extras digests, ${failed} failed`);
+// Section 9: WARDEN's per-tool rows (perToolDigests, written from this specification) against each vector's perTool.
+// A WARDEN build from before 2026-12-06 has no perToolDigests; it is then reported, not failed.
+let perToolChecked = 0;
+if (typeof perToolDigests === 'function') {
+  for (const vector of document.vectors) {
+    if (vector.perTool === undefined) continue;
+    const tools = JSON.parse(vector.tools);
+    let got;
+    try { got = perToolDigests(tools); }
+    catch (error) {
+      if (!(error instanceof ToolSetDigestError)) throw error;
+      got = { error: error.code };
+    }
+    perToolChecked++;
+    if (JSON.stringify(got) !== JSON.stringify(vector.perTool)) {
+      failed++; console.log(`FAIL ${vector.id} perTool: WARDEN ${JSON.stringify(got)} != ${JSON.stringify(vector.perTool)}`);
+    }
+  }
+} else {
+  console.log('warden: this build has no perToolDigests (before 2026-12-06): per-tool rows not checked');
+}
+console.log(`warden: ${document.vectors.length} vectors, contract and extras digests, ${perToolChecked} per-tool lists, ${failed} failed`);
 process.exit(failed ? 1 : 0);

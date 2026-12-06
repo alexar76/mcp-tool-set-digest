@@ -23,6 +23,16 @@ norm() { python3 -c 'import json,sys; print(json.dumps(json.loads(sys.argv[1]), 
 [ "$(norm "$py")" = "$(norm "$js")" ] && [ "$(norm "$js")" = "$(norm "$go")" ] || { echo "the command lines disagree: $py | $js | $go"; exit 1; }
 echo "command lines agree: $(norm "$py")"
 
+# Section 9 from the command line: the three agree on the per-tool rows of the same sample (two
+# tools, one with extras), and on the error for a list with an entry that is not a tool.
+for input in "$sample" '[{"name":"ok"},{"name":""}]'; do
+  pt_py=$(printf '%s' "$input" | python3 implementations/python/tool_set_digest.py --per-tool || true)
+  pt_js=$(printf '%s' "$input" | node implementations/javascript/tool-set-digest.mjs --per-tool || true)
+  pt_go=$(cd implementations/go && printf '%s' "$input" | go run . --per-tool 2>/dev/null || true)
+  [ "$(norm "$pt_py")" = "$(norm "$pt_js")" ] && [ "$(norm "$pt_js")" = "$(norm "$pt_go")" ] || { echo "--per-tool disagrees: $pt_py | $pt_js | $pt_go"; exit 1; }
+  echo "--per-tool agrees: $(norm "$pt_py")"
+done
+
 check_pagination() {
   local complete partial output
   for complete in "{\"tools\":$sample}" "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"tools\":$sample}}"; do

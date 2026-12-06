@@ -286,6 +286,50 @@ def extras(tools: list[Any]) -> tuple[str | None, str | None]:
     return "sha256-" + base64.b64encode(hashlib.sha256(text.encode("utf-8")).digest()).decode("ascii"), text
 
 
+def _projection_hex(name: str, projection: dict[str, Any]) -> dict[str, str]:
+    """``{"hex": …}`` for one tool's contract entry or extras alone (section 9), or ``{"error": code}``."""
+    try:
+        _check_depth([(name, projection)])
+        return {"hex": hashlib.sha256(canonical(projection).encode("utf-8")).hexdigest()}
+    except DigestError as error:
+        return {"error": error.code}
+
+
+def per_tool(tools: list[Any]) -> list[dict[str, Any]]:
+    """Section 9: for every tool, the SHA-256 (lowercase hex) of the RFC 8785 text of its contract entry
+    alone and of its extras alone. Each is ``{"hex"}`` or ``{"error"}``; ``extras`` is None for a tool
+    that carries no member outside the contract. Two tools sharing a name each keep their own row: a
+    per-tool digest never needs the name to be unique. A list entry that is not a tool stops the whole
+    list (TSD-TOOL), as it stops the set digests, and so does a name with a lone surrogate (TSD-TEXT):
+    a row is told apart by its name. Rows are ordered by name in UTF-16 code units, then by contract,
+    then by extras (none first, then an error by code, then a digest by hex), so the list is the same
+    whatever order the server used."""
+    rows = []
+    for tool in tools:
+        tool = _tool(tool)
+        _string(tool["name"])  # a name that is not text cannot identify a row (TSD-TEXT for the whole list)
+        extra = {key: value for key, value in tool.items() if key not in CONTRACT_MEMBERS}
+        rows.append({"name": tool["name"],
+                     "contract": _projection_hex(tool["name"], contract_entry(tool)),
+                     "extras": _projection_hex(tool["name"], extra) if extra else None})
+    return sorted(rows, key=lambda r: (utf16_key(r["name"]), _rank(r["contract"]), _rank(r["extras"])))
+
+
+def _rank(value: dict[str, str] | None) -> tuple[int, str]:
+    """Order of a per-tool value: none, then an error (by code), then a digest (by hex)."""
+    if value is None:
+        return (0, "")
+    return (1, value["error"]) if "error" in value else (2, value["hex"])
+
+
+def per_tool_text(text: str) -> list[dict[str, Any]] | dict[str, str]:
+    """:func:`per_tool` of JSON text, or ``{"error": code}`` when it holds no list of tools."""
+    try:
+        return per_tool(tools_of(parse(text)))
+    except DigestError as error:
+        return {"error": error.code}
+
+
 def both(text: str) -> dict[str, dict[str, Any]]:
     """``{"contract": …, "extras": …}``: each ``{"digest", "canonical"}`` or ``{"error"}``; the
     extras digest is ``{"digest": None}`` when no tool carries extras. The two are computed apart,
@@ -333,6 +377,11 @@ def check_vectors(path: str) -> int:
             elif want.get("digest") and hex_form(want["digest"]) != vector[kind]["hex"]:
                 failed += 1
                 print(f"FAIL {vector['id']} {kind}: hex form")
+        if "perTool" in vector:
+            got_rows = per_tool_text(vector["tools"])
+            if got_rows != vector["perTool"]:
+                failed += 1
+                print(f"FAIL {vector['id']} perTool: {got_rows} != {vector['perTool']}")
     for relation, same in (("equal", True), ("differ", False)):
         for row in document.get(relation, []):
             first, second = (by_id[i][row["digest"]].get("digest") for i in row["ids"])
@@ -346,6 +395,11 @@ def check_vectors(path: str) -> int:
 def main(argv: list[str]) -> int:
     if len(argv) == 2 and argv[0] == "--vectors":
         return check_vectors(argv[1])
+    if argv == ["--per-tool"]:
+        # Section 9: one row per tool, {name, contract, extras}, or {"error": code}.
+        rows = per_tool_text(sys.stdin.read())
+        print(json.dumps(rows, ensure_ascii=False))
+        return 2 if isinstance(rows, dict) else 0
     if argv == ["--canonical"]:
         # RFC 8785 alone, for any JSON value (vectors/jcs-subset.json): the canonical text and its SHA-256.
         try:
