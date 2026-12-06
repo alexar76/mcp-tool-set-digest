@@ -56,6 +56,10 @@ CASES: list[tuple] = [
     ("input-schema-empty", "inputSchema {} is the same contract as none.", r'[{"name":"t","description":"d","inputSchema":{}}]'),
     ("input-schema-array", "An inputSchema that is not an object counts as none in the contract digest.",
      r'[{"name":"t","description":"d","inputSchema":["x"]}]'),
+    ("input-schema-client-default", "The list a client has after filling in a missing inputSchema with a default of its own "
+     "({\"type\":\"object\",\"properties\":{}}): another list, not input-schema-absent. Digests are computed from the list "
+     "as the server sent it (section 3).",
+     r'[{"name":"t","description":"d","inputSchema":{"type":"object","properties":{}}}]'),
     ("output-schema-absent", "No outputSchema.", r'[{"name":"t","description":"d","inputSchema":{"type":"object"}}]'),
     ("output-schema-empty", "outputSchema {} is a different contract from no outputSchema.",
      r'[{"name":"t","description":"d","inputSchema":{"type":"object"},"outputSchema":{}}]'),
@@ -247,6 +251,7 @@ EQUAL = [
     ("repeated-member-type-change", "repeated-member-name-once", "contract"),
 ]
 DIFFER = [
+    ("input-schema-absent", "input-schema-client-default", "contract"),
     ("output-schema-absent", "output-schema-empty", "contract"), ("output-schema-empty", "output-schema-object", "contract"),
     ("extras-present", "extras-annotation-flipped", "extras"), ("extras-present", "extras-contract-changed", "contract"),
     ("annotation-read-only-true", "annotation-read-only-false", "extras"),

@@ -79,6 +79,11 @@ member a tool carries (`title`, `annotations`, `icons`, `execution`, `_meta`, ve
    decides validity (an empty `name` last gives `TSD-TOOL`, an empty `name` first does not).
 5. Nothing is normalised beyond what sections 4 to 8 state: no Unicode normalisation, no trimming,
    no case folding, no reading of the schemas.
+6. The list is digested as the server sent it. Section 4's defaults are the only ones: a client that
+   fills in its own before digesting, so that its checks see one shape, has a different list, and
+   gets a digest nobody else computes. The common case is a missing `inputSchema` filled in as
+   `{"type": "object", "properties": {}}`, where section 4 reads `{}` (vectors `input-schema-absent`
+   and `input-schema-client-default`). Such a client keeps the entries as received for the digest.
 
 ## 4. Contract entry
 
@@ -223,6 +228,8 @@ What follows from that, and is how the vectors write it:
 * Each part is computed or refused on its own (section 10): a number with no double in a tool's
   extras refuses that tool's extras digest (`TSD-NUMBER`) and leaves its contract digest, and the
   other tools' digests, standing. Section 12's depth is read at the tool's own level, as for the set.
+* A record of one call computes the pair from the tool entry as the server sent it (section 3,
+  item 6), like the set: a pair from a client's filled-in copy matches no published label.
 * Two tools that share a name each have their own per-tool digests: one tool's text needs no other
   tool's name to be unique, so `TSD-NAME` (section 8.5) does not arise.
 * An entry that is not a tool refuses the set digests (`TSD-TOOL`), and with them the list of
@@ -436,6 +443,13 @@ values for the same list:
    expects, and how a client should treat a difference.
 
 ## Change log
+
+* 2026-12-06 (later): section 3 item 6, the list is digested as the server sent it, with a
+  client's own defaults named as the common way to get a digest nobody else computes; section 9
+  says the same of a call record's pair. One new vector, `input-schema-client-default` (94), and the
+  pair that must differ from `input-schema-absent`. Found twice the same day, in WARDEN's own
+  `scan` and `declare` (fixed there) and in an outside pull request adding call records to WARDEN's
+  wrapper. No digest changed. Proposed by Aleksandr Artamokhov; not yet reviewed by the other editor.
 
 * 2026-12-06: section 9 spells out what the definition implies for one tool: no extras is `null`,
   each part is refused on its own, a shared name does not stop per-tool digests, and the order a
