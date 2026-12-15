@@ -296,6 +296,12 @@ compare the algorithm and profile for each digest component before comparing its
 split digest, identify the contract and extras profiles separately. In particular, a label for
 the RFC 8785 contract digest does not identify the extras encoding or its bounds.
 
+For example, the section 9 digest of one contract entry hashes an object. The section 7
+digest of a set containing only that entry hashes an array, including its brackets.
+Changing hex to base64 cannot turn one into the other. Even two per-tool profiles
+can disagree on whether `outputSchema: {}` contributes bytes. See the
+[worked comparison with MCP Hangar](notes/hangar.md) for examples.
+
 Digest coverage depends on the decision. A claim about the normalized contract entries can use the
 contract digest alone. Carrying forward an approval requires comparable evidence for every member
 that influenced it, including whether a relevant member was absent. A control that uses

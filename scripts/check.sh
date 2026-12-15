@@ -10,6 +10,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 python3 vectors/generate.py --check
+python3 scripts/compare_hangar.py --check
 python3 implementations/python/tool_set_digest.py --vectors vectors/vectors.json
 node implementations/javascript/tool-set-digest.mjs --vectors vectors/vectors.json
 (cd implementations/go && go vet ./... && go run . --vectors ../../vectors/vectors.json)

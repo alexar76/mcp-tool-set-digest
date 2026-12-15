@@ -7,7 +7,7 @@ One way to hash what an MCP server says about its tools, so that two parties who
 the tool text can tell whether they were served the same thing.
 
 * [`SPEC.md`](SPEC.md): the specification, `mcp-tool-set-digest/1` (draft of 2026-11-13, about four pages).
-* [`vectors/vectors.json`](vectors/vectors.json): 93 test vectors, with the canonical text each digest is the hash of and each case's per-tool digests (section 9).
+* [`vectors/vectors.json`](vectors/vectors.json): 94 test vectors, with the canonical text each digest is the hash of and each case's per-tool digests (section 9).
 * [`vectors/jcs-subset.json`](vectors/jcs-subset.json): 22 of those inputs as plain RFC 8785 (JCS) cases, for any JSON value, with each implementation's answer. See [RFC 8785 alone](#rfc-8785-alone).
 * [`vectors/vkey-cases.json`](vectors/vkey-cases.json): 16 signed-note verifier keys with what three readers make of each. Not part of the specification. See [Verifier keys](#verifier-keys).
 * [`implementations/`](implementations/): reference implementations in Python, JavaScript and Go, each one file with no dependencies.
@@ -71,6 +71,10 @@ says where its rule meets this one and where the evidence is.
   official registry with a tool-set digest per server. Its `JCSToolsDigest` (`pkg/canon`) gave HISTOR's digest on
   the same lists ([histor#13](https://github.com/alexar76/histor/issues/13)), and HISTOR compares its list daily:
   [peers/mcp-transparency-log](https://histor.modelmarket.dev/datasets/peers/mcp-transparency-log/).
+* [MCP Hangar](notes/hangar.md) pins individual tools. Run
+  `python3 scripts/compare_hangar.py < tools.json` to see which fields change the legacy pin relative
+  to the section 9 contract entry. The [14 comparison cases](vectors/hangar.json) include empty members,
+  annotation changes and the difference between a single tool and a complete list.
 * [RugSnare](https://github.com/Paraphern/rugsnare) (Paraphern): pins MCP tool surfaces with its own `surfaceHash`
   ([PIN-SPEC](https://github.com/Paraphern/rugsnare/blob/main/docs/PIN-SPEC.md)). For the two tools of rugsnare 1.6.1
   its canonical text is byte for byte this specification's (607 bytes). The rules differ on an empty `outputSchema`

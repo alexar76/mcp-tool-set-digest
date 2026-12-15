@@ -1,0 +1,452 @@
+[
+  {
+    "id": "populated",
+    "input": [
+      {
+        "name": "lookup",
+        "description": "Find",
+        "inputSchema": {
+          "type": "object"
+        }
+      }
+    ],
+    "expected": {
+      "hangarRevision": "6191ca9f7cb7a9e54b5e2b3aefe9eda2553242e1",
+      "tsdProfile": "mcp-tool-set-digest/1",
+      "tsdSet": {
+        "contract": "sha256-+iAIqob+2B3dIHXP2cGQ9aZ2Ep/J1TbM3DB7DM77uCw=",
+        "extras": null
+      },
+      "perTool": [
+        {
+          "index": 0,
+          "name": "lookup",
+          "hangarLegacyHex": "46896d52494ec246606a33407bf8ab6ae7f1f5598a07cbd54ff550d12b7a43d3",
+          "tsdContractHex": "46896d52494ec246606a33407bf8ab6ae7f1f5598a07cbd54ff550d12b7a43d3",
+          "tsdExtrasHex": null,
+          "differentMembers": [],
+          "sameContractBytes": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "absent-description",
+    "input": [
+      {
+        "name": "lookup",
+        "inputSchema": {
+          "type": "object"
+        }
+      }
+    ],
+    "expected": {
+      "hangarRevision": "6191ca9f7cb7a9e54b5e2b3aefe9eda2553242e1",
+      "tsdProfile": "mcp-tool-set-digest/1",
+      "tsdSet": {
+        "contract": "sha256-pJuyuDNH4YUYSXktD9nXb/kCY0Kr8VdON/Z0W5AMVdc=",
+        "extras": null
+      },
+      "perTool": [
+        {
+          "index": 0,
+          "name": "lookup",
+          "hangarLegacyHex": "8cfbc2f801684ba3e641ccadb7170948fb9e0287842125ead5b46f238dc3a885",
+          "tsdContractHex": "0cffd888c22f5ec658b7258edca4f20623f6fe8e0e721ae96b89958ce87b354f",
+          "tsdExtrasHex": null,
+          "differentMembers": [
+            "description"
+          ],
+          "sameContractBytes": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "empty-description",
+    "input": [
+      {
+        "name": "lookup",
+        "description": "",
+        "inputSchema": {
+          "type": "object"
+        }
+      }
+    ],
+    "expected": {
+      "hangarRevision": "6191ca9f7cb7a9e54b5e2b3aefe9eda2553242e1",
+      "tsdProfile": "mcp-tool-set-digest/1",
+      "tsdSet": {
+        "contract": "sha256-pJuyuDNH4YUYSXktD9nXb/kCY0Kr8VdON/Z0W5AMVdc=",
+        "extras": null
+      },
+      "perTool": [
+        {
+          "index": 0,
+          "name": "lookup",
+          "hangarLegacyHex": "8cfbc2f801684ba3e641ccadb7170948fb9e0287842125ead5b46f238dc3a885",
+          "tsdContractHex": "0cffd888c22f5ec658b7258edca4f20623f6fe8e0e721ae96b89958ce87b354f",
+          "tsdExtrasHex": null,
+          "differentMembers": [
+            "description"
+          ],
+          "sameContractBytes": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "absent-input",
+    "input": [
+      {
+        "name": "lookup",
+        "description": "Find"
+      }
+    ],
+    "expected": {
+      "hangarRevision": "6191ca9f7cb7a9e54b5e2b3aefe9eda2553242e1",
+      "tsdProfile": "mcp-tool-set-digest/1",
+      "tsdSet": {
+        "contract": "sha256-TrfYpFmAuB7e1uM2DqfkER1SysSnkm6Po1uckcOWpKQ=",
+        "extras": null
+      },
+      "perTool": [
+        {
+          "index": 0,
+          "name": "lookup",
+          "hangarLegacyHex": "c5a2182ef11de20cc322a8022247c28db33b8f114abde3fa2ae7aae4e0a99c56",
+          "tsdContractHex": "f69596c5562acf79d349bceda89f24bd46ea5393a4d7c0eaedb3460db4a431cd",
+          "tsdExtrasHex": null,
+          "differentMembers": [
+            "inputSchema"
+          ],
+          "sameContractBytes": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "empty-input",
+    "input": [
+      {
+        "name": "lookup",
+        "description": "Find",
+        "inputSchema": {}
+      }
+    ],
+    "expected": {
+      "hangarRevision": "6191ca9f7cb7a9e54b5e2b3aefe9eda2553242e1",
+      "tsdProfile": "mcp-tool-set-digest/1",
+      "tsdSet": {
+        "contract": "sha256-TrfYpFmAuB7e1uM2DqfkER1SysSnkm6Po1uckcOWpKQ=",
+        "extras": null
+      },
+      "perTool": [
+        {
+          "index": 0,
+          "name": "lookup",
+          "hangarLegacyHex": "c5a2182ef11de20cc322a8022247c28db33b8f114abde3fa2ae7aae4e0a99c56",
+          "tsdContractHex": "f69596c5562acf79d349bceda89f24bd46ea5393a4d7c0eaedb3460db4a431cd",
+          "tsdExtrasHex": null,
+          "differentMembers": [
+            "inputSchema"
+          ],
+          "sameContractBytes": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "empty-output",
+    "input": [
+      {
+        "name": "lookup",
+        "description": "Find",
+        "inputSchema": {
+          "type": "object"
+        },
+        "outputSchema": {}
+      }
+    ],
+    "expected": {
+      "hangarRevision": "6191ca9f7cb7a9e54b5e2b3aefe9eda2553242e1",
+      "tsdProfile": "mcp-tool-set-digest/1",
+      "tsdSet": {
+        "contract": "sha256-iAPzkUWTJORYe0wyGE+44wAKoP8UoVX+j3PfgUAIPUk=",
+        "extras": null
+      },
+      "perTool": [
+        {
+          "index": 0,
+          "name": "lookup",
+          "hangarLegacyHex": "46896d52494ec246606a33407bf8ab6ae7f1f5598a07cbd54ff550d12b7a43d3",
+          "tsdContractHex": "3fdbfdd7d7e3a23578028e6cf8da43f586489fc9ba0da2dadb98d78b2803270d",
+          "tsdExtrasHex": null,
+          "differentMembers": [
+            "outputSchema"
+          ],
+          "sameContractBytes": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "null-output",
+    "input": [
+      {
+        "name": "lookup",
+        "description": "Find",
+        "inputSchema": {
+          "type": "object"
+        },
+        "outputSchema": null
+      }
+    ],
+    "expected": {
+      "hangarRevision": "6191ca9f7cb7a9e54b5e2b3aefe9eda2553242e1",
+      "tsdProfile": "mcp-tool-set-digest/1",
+      "tsdSet": {
+        "contract": "sha256-+iAIqob+2B3dIHXP2cGQ9aZ2Ep/J1TbM3DB7DM77uCw=",
+        "extras": null
+      },
+      "perTool": [
+        {
+          "index": 0,
+          "name": "lookup",
+          "hangarLegacyHex": "46896d52494ec246606a33407bf8ab6ae7f1f5598a07cbd54ff550d12b7a43d3",
+          "tsdContractHex": "46896d52494ec246606a33407bf8ab6ae7f1f5598a07cbd54ff550d12b7a43d3",
+          "tsdExtrasHex": null,
+          "differentMembers": [],
+          "sameContractBytes": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "populated-output",
+    "input": [
+      {
+        "name": "lookup",
+        "description": "Find",
+        "inputSchema": {
+          "type": "object"
+        },
+        "outputSchema": {
+          "type": "object"
+        }
+      }
+    ],
+    "expected": {
+      "hangarRevision": "6191ca9f7cb7a9e54b5e2b3aefe9eda2553242e1",
+      "tsdProfile": "mcp-tool-set-digest/1",
+      "tsdSet": {
+        "contract": "sha256-GXYmSlMvgXdAK8w/sg6e9vV5wNINM/hw2l+o8SfQ3o8=",
+        "extras": null
+      },
+      "perTool": [
+        {
+          "index": 0,
+          "name": "lookup",
+          "hangarLegacyHex": "e3e44a4395ae29329ba765306bf2acde95c8f35dc3759da89e4c7afa46980714",
+          "tsdContractHex": "e3e44a4395ae29329ba765306bf2acde95c8f35dc3759da89e4c7afa46980714",
+          "tsdExtrasHex": null,
+          "differentMembers": [],
+          "sameContractBytes": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "hint-on",
+    "input": [
+      {
+        "name": "lookup",
+        "description": "Find",
+        "inputSchema": {
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": true
+        }
+      }
+    ],
+    "expected": {
+      "hangarRevision": "6191ca9f7cb7a9e54b5e2b3aefe9eda2553242e1",
+      "tsdProfile": "mcp-tool-set-digest/1",
+      "tsdSet": {
+        "contract": "sha256-+iAIqob+2B3dIHXP2cGQ9aZ2Ep/J1TbM3DB7DM77uCw=",
+        "extras": "sha256-s7aJ8cp4k7O4Kpn4By9xBXzHO8SeKmwuJZAV6w5oKpE="
+      },
+      "perTool": [
+        {
+          "index": 0,
+          "name": "lookup",
+          "hangarLegacyHex": "46896d52494ec246606a33407bf8ab6ae7f1f5598a07cbd54ff550d12b7a43d3",
+          "tsdContractHex": "46896d52494ec246606a33407bf8ab6ae7f1f5598a07cbd54ff550d12b7a43d3",
+          "tsdExtrasHex": "d6761b27d2f0af1e23664eab2c93892294964853725b402c831dcbd37f3dc7a8",
+          "differentMembers": [],
+          "sameContractBytes": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "hint-off",
+    "input": [
+      {
+        "name": "lookup",
+        "description": "Find",
+        "inputSchema": {
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false
+        }
+      }
+    ],
+    "expected": {
+      "hangarRevision": "6191ca9f7cb7a9e54b5e2b3aefe9eda2553242e1",
+      "tsdProfile": "mcp-tool-set-digest/1",
+      "tsdSet": {
+        "contract": "sha256-+iAIqob+2B3dIHXP2cGQ9aZ2Ep/J1TbM3DB7DM77uCw=",
+        "extras": "sha256-VU7Z7MdXpBOw2+WRSk5/lw3DjAx94tdnNvZDvQXrMoo="
+      },
+      "perTool": [
+        {
+          "index": 0,
+          "name": "lookup",
+          "hangarLegacyHex": "46896d52494ec246606a33407bf8ab6ae7f1f5598a07cbd54ff550d12b7a43d3",
+          "tsdContractHex": "46896d52494ec246606a33407bf8ab6ae7f1f5598a07cbd54ff550d12b7a43d3",
+          "tsdExtrasHex": "982237d5a4a9e561c892fba892a326b3e3f45b2683e768f6aaed3717230b8b70",
+          "differentMembers": [],
+          "sameContractBytes": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "two-tools",
+    "input": [
+      {
+        "name": "lookup",
+        "description": "Find",
+        "inputSchema": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "other",
+        "description": "Find",
+        "inputSchema": {
+          "type": "object"
+        }
+      }
+    ],
+    "expected": {
+      "hangarRevision": "6191ca9f7cb7a9e54b5e2b3aefe9eda2553242e1",
+      "tsdProfile": "mcp-tool-set-digest/1",
+      "tsdSet": {
+        "contract": "sha256-sIydXLKkEVlVi4Sk3T7t8ihYenkCtqY7Y+8feOwq6tw=",
+        "extras": null
+      },
+      "perTool": [
+        {
+          "index": 0,
+          "name": "lookup",
+          "hangarLegacyHex": "46896d52494ec246606a33407bf8ab6ae7f1f5598a07cbd54ff550d12b7a43d3",
+          "tsdContractHex": "46896d52494ec246606a33407bf8ab6ae7f1f5598a07cbd54ff550d12b7a43d3",
+          "tsdExtrasHex": null,
+          "differentMembers": [],
+          "sameContractBytes": true
+        },
+        {
+          "index": 1,
+          "name": "other",
+          "hangarLegacyHex": "a2faacf456a5e42f7adfa85096a2ee449fbe610a4ad8fe41d99bf728cadae33a",
+          "tsdContractHex": "a2faacf456a5e42f7adfa85096a2ee449fbe610a4ad8fe41d99bf728cadae33a",
+          "tsdExtrasHex": null,
+          "differentMembers": [],
+          "sameContractBytes": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "reverse-order",
+    "input": [
+      {
+        "name": "other",
+        "description": "Find",
+        "inputSchema": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "lookup",
+        "description": "Find",
+        "inputSchema": {
+          "type": "object"
+        }
+      }
+    ],
+    "expected": {
+      "hangarRevision": "6191ca9f7cb7a9e54b5e2b3aefe9eda2553242e1",
+      "tsdProfile": "mcp-tool-set-digest/1",
+      "tsdSet": {
+        "contract": "sha256-sIydXLKkEVlVi4Sk3T7t8ihYenkCtqY7Y+8feOwq6tw=",
+        "extras": null
+      },
+      "perTool": [
+        {
+          "index": 0,
+          "name": "other",
+          "hangarLegacyHex": "a2faacf456a5e42f7adfa85096a2ee449fbe610a4ad8fe41d99bf728cadae33a",
+          "tsdContractHex": "a2faacf456a5e42f7adfa85096a2ee449fbe610a4ad8fe41d99bf728cadae33a",
+          "tsdExtrasHex": null,
+          "differentMembers": [],
+          "sameContractBytes": true
+        },
+        {
+          "index": 1,
+          "name": "lookup",
+          "hangarLegacyHex": "46896d52494ec246606a33407bf8ab6ae7f1f5598a07cbd54ff550d12b7a43d3",
+          "tsdContractHex": "46896d52494ec246606a33407bf8ab6ae7f1f5598a07cbd54ff550d12b7a43d3",
+          "tsdExtrasHex": null,
+          "differentMembers": [],
+          "sameContractBytes": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "empty-set",
+    "input": [],
+    "expected": {
+      "hangarRevision": "6191ca9f7cb7a9e54b5e2b3aefe9eda2553242e1",
+      "tsdProfile": "mcp-tool-set-digest/1",
+      "tsdSet": {
+        "contract": "sha256-T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+        "extras": null
+      },
+      "perTool": []
+    }
+  },
+  {
+    "id": "partial-page",
+    "input": {
+      "tools": [
+        {
+          "name": "lookup",
+          "description": "Find",
+          "inputSchema": {
+            "type": "object"
+          }
+        }
+      ],
+      "nextCursor": ""
+    },
+    "expected": {
+      "error": "TSD-PAGE"
+    }
+  }
+]
