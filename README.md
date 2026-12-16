@@ -71,6 +71,11 @@ says where its rule meets this one and where the evidence is.
   official registry with a tool-set digest per server. Its `JCSToolsDigest` (`pkg/canon`) gave HISTOR's digest on
   the same lists ([histor#13](https://github.com/alexar76/histor/issues/13)), and HISTOR compares its list daily:
   [peers/mcp-transparency-log](https://histor.modelmarket.dev/datasets/peers/mcp-transparency-log/).
+* [mcpwatch](https://www.mcpwatch.io) (anardimontlv): a daily read of every remote server in the official registry.
+  Its feed carries both digests, computed with the reference implementation from this repository, vendored unchanged
+  at `be45dd1`; its author reports all 93 vectors passing in its CI
+  ([histor#15](https://github.com/alexar76/histor/issues/15)). HISTOR compares part of its list daily:
+  [peers/mcpwatch](https://histor.modelmarket.dev/datasets/peers/mcpwatch/).
 * [MCP Hangar](notes/hangar.md) pins individual tools. Run
   `python3 scripts/compare_hangar.py < tools.json` to see which fields change the legacy pin relative
   to the section 9 contract entry. The [14 comparison cases](vectors/hangar.json) include empty members,
