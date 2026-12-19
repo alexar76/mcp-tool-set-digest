@@ -125,6 +125,10 @@ value on standard input). It was cut for checking signed-receipt digests
 out, because RFC 8785 requires I-JSON and this specification keeps the last one. `scripts/jcs_subset.py` writes the
 file and `--check` compares it with what the implementations give now.
 
+Run outside this repository: zambodotdev recomputed the SHA-256 of every canonical text and checked the equal,
+differ and refused cases first-hand
+([comment of 27 November](https://github.com/x402-foundation/x402/issues/4457#issuecomment-7227900282)).
+
 ## Verifier keys
 
 [`vectors/vkey-cases.json`](vectors/vkey-cases.json) is not about tool lists. A transparency-log checkpoint is
@@ -144,6 +148,12 @@ Each case gives the parts of the key or the refusal, and what readers in Python,
 (`scripts/vkey/`, standard library only). The cases were asked for beside the RFC 8785 cases in
 [x402-foundation/x402#4457](https://github.com/x402-foundation/x402/issues/4457). `scripts/vkey_cases.py` writes
 the file and `--check` compares it with what the readers give now. Verifying signatures is not covered.
+
+Run outside this repository, with the same 16 answers and the same refusal names: zambodotdev's two readers in
+Python and Node, standard library only
+([28 November](https://github.com/x402-foundation/x402/issues/4457#issuecomment-7239915205)), and johnInarti's
+reader on @noble alone, with no OpenSSL, Go or Python
+([28 November](https://github.com/x402-foundation/x402/issues/4457#issuecomment-7240977991)).
 
 To run everything in this repository:
 
