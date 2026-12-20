@@ -113,6 +113,24 @@ The vectors cover what goes wrong in practice:
 | depth | 512 levels counted from the tools array on each side of the contract, and one past it |
 | several codes | two tools with one name whose extras also hold a lone surrogate or a number with no double; a lone surrogate before an entry that is not a tool |
 
+## Three cases a pin has to settle
+
+A proposal for optional pinning in the MCP Python SDK
+([python-sdk issue 3907](https://github.com/modelcontextprotocol/python-sdk/issues/3907), closed on 11 December 2026
+with a pointer to the specification side) collected three inputs on which two clients can each look correct and
+still store different pins for one tool, and asked that every expected value name the rule it was computed under.
+For this rule, `mcp-tool-set-digest/1`, the vectors already hold all three:
+
+| Case | Vectors | Answer under this rule |
+|---|---|---|
+| `1` against `1.0` inside a schema | `numbers-as-written`, `numbers-canonical` | equal: a number is the double it denotes (section 3) |
+| the order of names in `required` | `array-order-a`, `array-order-b` | differ: arrays keep their order (section 6) |
+| a description in NFC against NFD | `string-nfc`, `string-nfd` | differ: nothing is normalised (section 3) |
+
+A rule that normalises Unicode, sorts `required` or refuses `1.0` gives other answers on these rows; it is another
+rule and needs another name next to its values. The pairs are listed under `equal` and `differ` in
+`vectors/vectors.json`, so a check of an implementation fails if it answers any of them the other way.
+
 ## RFC 8785 alone
 
 [`vectors/jcs-subset.json`](vectors/jcs-subset.json) takes 22 inputs from the vectors and asks for the RFC 8785
