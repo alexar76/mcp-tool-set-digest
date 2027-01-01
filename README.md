@@ -193,4 +193,4 @@ results are welcome as issues. Open questions are in Appendix B of the specifica
 ## Licence
 
 The specification text is CC BY 4.0. The implementations, the scripts and the vectors are Apache-2.0 OR
-MIT, at your choice. See `LICENSE`.
+MIT, at your choice. See [`LICENSING.md`](LICENSING.md).
